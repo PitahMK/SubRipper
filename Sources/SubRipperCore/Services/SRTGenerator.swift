@@ -1,7 +1,9 @@
 import Foundation
 
-struct SRTGenerator {
-    func generate(from entries: [SubtitleEntry], outputURL: URL) throws {
+public struct SRTGenerator {
+    public init() {}
+
+    public func generate(from entries: [SubtitleEntry], outputURL: URL) throws {
         guard !entries.isEmpty else {
             throw ExtractionError.noTextDetected
         }

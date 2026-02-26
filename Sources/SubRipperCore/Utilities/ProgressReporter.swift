@@ -1,11 +1,11 @@
 import Foundation
 
-actor ProgressReporter {
+public actor ProgressReporter {
     private let verbose: Bool
     private var totalDuration: TimeInterval = 0
     private var lastUpdateTime: Date = Date()
 
-    init(verbose: Bool) {
+    public init(verbose: Bool) {
         self.verbose = verbose
     }
 

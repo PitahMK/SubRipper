@@ -4,24 +4,37 @@ import PackageDescription
 let package = Package(
     name: "SubRipper",
     platforms: [
-        .macOS(.v13)
+        .macOS(.v14)
     ],
-    dependencies: [
-        .package(url: "https://github.com/apple/swift-argument-parser", from: "1.7.0")
+    products: [
+        .executable(name: "SubRipperApp", targets: ["SubRipperApp"])
     ],
     targets: [
-        .executableTarget(
-            name: "SubRipper",
-            dependencies: [
-                .product(name: "ArgumentParser", package: "swift-argument-parser")
+        // Core library with all the business logic
+        .target(
+            name: "SubRipperCore",
+            path: "Sources/SubRipperCore",
+            resources: [
+                .copy("Utilities/FrameDifference.metal")
             ],
-            path: "Sources/SubRipper",
             linkerSettings: [
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("Vision"),
                 .linkedFramework("CoreMedia"),
                 .linkedFramework("CoreGraphics"),
-                .linkedFramework("CoreImage")
+                .linkedFramework("CoreImage"),
+                .linkedFramework("Metal"),
+                .linkedFramework("MetalKit")
+            ]
+        ),
+        // SwiftUI macOS app
+        .executableTarget(
+            name: "SubRipperApp",
+            dependencies: ["SubRipperCore"],
+            path: "Sources/SubRipperApp",
+            linkerSettings: [
+                .linkedFramework("SwiftUI"),
+                .linkedFramework("AppKit")
             ]
         )
     ]

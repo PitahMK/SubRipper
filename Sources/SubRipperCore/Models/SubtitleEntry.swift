@@ -1,21 +1,50 @@
 import Foundation
 import CoreMedia
 
-struct SubtitleEntry: Equatable {
-    let index: Int
-    let startTime: CMTime
-    let endTime: CMTime
-    let text: String
+public struct SubtitleEntry: Equatable, Identifiable {
+    public var id: Int { index }
 
-    var startTimeString: String {
+    public let index: Int
+    public let startTime: CMTime
+    public let endTime: CMTime
+    public let text: String
+    
+    /// Initialize a subtitle entry with validation
+    public init(index: Int, startTime: CMTime, endTime: CMTime, text: String) {
+        self.index = index
+        self.startTime = startTime
+        
+        // Ensure minimum duration of 0.1 seconds to prevent zero-duration subtitles
+        let duration = CMTimeGetSeconds(endTime) - CMTimeGetSeconds(startTime)
+        if duration < 0.1 {
+            // Extend end time to be at least 0.1 seconds after start
+            self.endTime = CMTimeAdd(startTime, CMTime(seconds: 0.1, preferredTimescale: 600))
+        } else {
+            self.endTime = endTime
+        }
+        
+        self.text = text
+    }
+
+    public var startTimeString: String {
         TimeFormatter.formatSRTTime(startTime)
     }
 
-    var endTimeString: String {
+    public var endTimeString: String {
         TimeFormatter.formatSRTTime(endTime)
     }
+    
+    /// Duration in seconds
+    public var duration: Double {
+        CMTimeGetSeconds(endTime) - CMTimeGetSeconds(startTime)
+    }
+    
+    /// Check if this subtitle has valid timing (not zero or negative duration)
+    public var hasValidTiming: Bool {
+        duration >= 0.1
+    }
 
-    func toSRTFormat() -> String {
+    public func toSRTFormat() -> String {
         """
         \(index)
         \(startTimeString) --> \(endTimeString)
